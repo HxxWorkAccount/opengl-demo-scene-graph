@@ -1,0 +1,6 @@
+[submodule "3rd/assimp"]
+	path = 3rd/assimp
+	url = https://github.com/assimp/assimp.git
+[submodule "3rd/cereal"]
+	path = 3rd/cereal
+	url = https://github.com/USCiLab/cereal.git
