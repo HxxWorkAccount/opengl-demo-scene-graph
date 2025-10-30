@@ -258,6 +258,20 @@ public:
                 gameObject->draw(trans, projectionMatrix(), lights);  // 这里物体会将模版缓冲对应部份写为 1
             }
         }
+        glStencilMask(0x00);
+
+        /* 渲染描边（有 Bug，先禁用了） */
+        // glEnable(GL_STENCIL_TEST);
+        // glStencilFunc(GL_EQUAL, 1, 0xFF);
+        // glStencilMask(0x00);                  // 描边渲染不该写模版缓冲
+        // glDisable(GL_DEPTH_TEST);             // 禁用深度测试
+        // for (Game::GameObject* gameObject: outlineObjects) {
+        //     gameObject->drawOutline(trans, projectionMatrix());  // 绘制描边
+        // }
+        // glStencilMask(0xFF);
+        // glStencilFunc(GL_NOTEQUAL, 1, 0xFF);  // 不渲染等于 1 的部份（即，之前物体填入的区域）
+        // glDisable(GL_STENCIL_TEST);
+        // glEnable(GL_DEPTH_TEST);
 
         /* 排序透明物体，相对于相机的深度 */
         std::sort(
@@ -281,16 +295,6 @@ public:
             else glStencilMask(0x00);        // 透明物体不写入模
             gameObject->draw(trans, projectionMatrix(), lights);  // 渲染透明物体
         }
-
-        /* 渲染描边 */
-        glStencilFunc(GL_NOTEQUAL, 1, 0xFF);  // 不渲染等于 1 的部份（即，之前物体填入的区域）
-        glStencilMask(0x00);                  // 描边渲染不该写模版缓冲
-        glDisable(GL_DEPTH_TEST);             // 禁用深度测试
-        for (Game::GameObject* gameObject: outlineObjects) {
-            gameObject->drawOutline(trans, projectionMatrix());  // 绘制描边
-        }
-        glStencilMask(0xFF);
-        glEnable(GL_DEPTH_TEST);
 
         /* 绘制 debug objects */
         if (debugObjects.size() > 0)

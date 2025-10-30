@@ -70,32 +70,32 @@ void loadTestLightScene(Scene* scene) {
     parallelLightObj->setRenderMask(Game::RenderMask::light);
     // parallelLightObj->transform().lookBack(glm::vec3(0.0f, 0.5f, 0.0f));
 
-    // 创建点光源（红色）
+    // 创建点光源
     auto pointLightMaterial = Extends::Materials::createTestLightLight();
     pointLightMaterial->onAfterUsed([](const Graphics::Material& material) {
-        material.shaderProgramPtr()->setUniform("color", glm::vec3(1.0f, 0.0f, 0.0f) * 15.0f);
+        material.shaderProgramPtr()->setUniform("color", glm::vec3(1.0f, 1.0f, 1.0f) * 15.0f);
         return false;
     });
     auto pointLightObj =
         scene->createGameObject("Point Light", Meshes::createSphere(pointLightMaterial));
-    pointLightObj->transform().localPosition(glm::vec3(0.0f, 1.8f, -2.4f));
+    pointLightObj->transform().localPosition(glm::vec3(0.0f, 4.8f, -2.4f));
     pointLightObj->transform().localScale(glm::vec3(0.3f, 0.3f, 0.3f));
     pointLightObj->setRenderMask(Game::RenderMask::light);
     auto pointLight       = pointLightObj->addComponent<Components::PointLight>("pointLight");
     pointLight->constant  = 1.0f;
     pointLight->linear    = 0.12f;
     pointLight->quadratic = 0.1f;
-    pointLight->ambient   = glm::vec3(0.1f, 0.0f, 0.0f) * 15.0f;
-    pointLight->diffuse   = glm::vec3(0.8f, 0.0f, 0.0f) * 15.0f;
-    pointLight->specular  = glm::vec3(1.0f, 0.0f, 0.0f) * 15.0f;
+    pointLight->ambient   = glm::vec3(0.1f, 0.1f, 0.1f) * 5.0f;
+    pointLight->diffuse   = glm::vec3(0.8f, 0.8f, 0.8f) * 5.0f;
+    pointLight->specular  = glm::vec3(1.0f, 1.0f, 1.0f) * 5.0f;
 
     // 创建聚光灯光源
-    // auto spotLightObj = scene->createGameObject("Spot Light", Meshes::createRectangularPrism(lightMaterial));
-    // spotLightObj->transform().localPosition(glm::vec3(3.5f, 2.0f, -7.0f));
-    // spotLightObj->transform().localScale(glm::vec3(0.2f, 0.2f, 0.2f));
-    // auto spotLight = spotLightObj->addComponent<Components::SpotLight>("spotLight");
-    // spotLightObj->transform().lookAt(glm::vec3(0.0f, 0.2f, 0.0f));
-    // spotLightObj->setRenderMask(Game::RenderMask::light);
+    auto spotLightObj = scene->createGameObject("Spot Light", Meshes::createRectangularPrism(lightMaterial));
+    spotLightObj->transform().localPosition(glm::vec3(3.5f, 2.0f, -7.0f));
+    spotLightObj->transform().localScale(glm::vec3(0.2f, 0.2f, 0.2f));
+    auto spotLight = spotLightObj->addComponent<Components::SpotLight>("spotLight");
+    spotLightObj->transform().lookAt(glm::vec3(0.0f, 0.2f, 0.0f));
+    spotLightObj->setRenderMask(Game::RenderMask::light);
 
     // 创建地板
     // auto groundObj = addGround(scene);
@@ -105,16 +105,18 @@ void loadTestLightScene(Scene* scene) {
     auto targetSphere = scene->createGameObject("Target Sphere", Meshes::createSphere(brickMaterial));
     targetSphere->transform().localPosition(glm::vec3(5.0f, 0.0f, -4.0f));
     // targetSphere->setRenderMask(Game::RenderMask::debug); // 显示切线空间
+    // 创建特殊箱子
     auto box = scene->createGameObject("Target Box", Meshes::createCube(brickMaterial));
     box->transform().localPosition(glm::vec3(0.0f, 0.5f, -3.0f));
     box->transform().localEulerAngles(glm::vec3(25.0f, 45.0f, 35.0f));  // 添加旋转以检查法线正确性
-    // box->setRenderMask(Game::RenderMask::debug); // 显示切线空间
+    box->setRenderMask(Game::RenderMask::debug); // 显示切线空间
 
     // 加载模型
     // auto model = Utils::loadModelFromFile(
     //     *scene, "Assets/Models/Backpack/backpack.obj", "Bag", boxMaterial->shaderProgramPtr()
     // );
-    // model->transform().lookAt(glm::vec3(0.0f, 0.0f, -5.0f));
+    // model->transform().localPosition(glm::vec3(0.0f, 2.0f, 0.0f));
+    // model->transform().localEulerAngles(glm::vec3(0.0f, glm::radians(180.0f), 0.0f));
 
     // 创建箱子
     const vector<glm::vec3> positions = {
@@ -130,23 +132,23 @@ void loadTestLightScene(Scene* scene) {
     }
 
     // 创建窗户
-    auto                    windowMaterial  = Extends::Materials::createTranslucentWindow();
-    auto                    windowMesh      = Meshes::createQuad(windowMaterial);
-    const vector<glm::vec3> windowPositions = {
-        glm::vec3(0.0f, 0.0f, -2.0f), glm::vec3(2.0f, 0.0f, -5.0f), glm::vec3(-1.5f, 0.0f, 3.0f),
-        glm::vec3(-3.8f, 0.0f, 2.0f)
-    };
-    for (size_t i = 0; i < windowPositions.size(); ++i) {
-        auto windowObject = scene->createGameObject("Window", windowMesh);
-        windowObject->transform().localPosition(windowPositions[i]);
-        // windowObject->setRenderMask(Game::RenderMask::debug); // 显示切线空间
-    }
+    // auto                    windowMaterial  = Extends::Materials::createTranslucentWindow();
+    // auto                    windowMesh      = Meshes::createQuad(windowMaterial);
+    // const vector<glm::vec3> windowPositions = {
+    //     glm::vec3(0.0f, 0.0f, -2.0f), glm::vec3(2.0f, 0.0f, -5.0f), glm::vec3(-1.5f, 0.0f, 3.0f),
+    //     glm::vec3(-3.8f, 0.0f, 2.0f)
+    // };
+    // for (size_t i = 0; i < windowPositions.size(); ++i) {
+    //     auto windowObject = scene->createGameObject("Window", windowMesh);
+    //     windowObject->transform().localPosition(windowPositions[i]);
+    //     // windowObject->setRenderMask(Game::RenderMask::debug); // 显示切线空间
+    // }
 
     // 创建草
-    auto grassMaterial = Extends::Materials::createGrass();
-    auto grassMesh     = Meshes::createQuad(std::move(grassMaterial));
-    auto grassObject   = scene->createGameObject("Grass", grassMesh);
-    grassObject->transform().localPosition(glm::vec3(0.0f, 0.0f, -1.0f));
+    // auto grassMaterial = Extends::Materials::createGrass();
+    // auto grassMesh     = Meshes::createQuad(std::move(grassMaterial));
+    // auto grassObject   = scene->createGameObject("Grass", grassMesh);
+    // grassObject->transform().localPosition(glm::vec3(0.0f, 0.0f, -1.0f));
     // grassObject->transform().rotateAround(glm::vec3(1.0f, 0.0f, 0.0f), glm::radians(-90.0f), true);
 
     // 创建大量实例

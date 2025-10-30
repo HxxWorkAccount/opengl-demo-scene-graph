@@ -227,12 +227,12 @@ void main()
     vec3 finalColor = vec3(0.0);
     finalColor += calcParallelLight(parallelLight, norm);
     finalColor += calcPointLight(pointLight, norm);
-    // finalColor += calcSpotLight(spotLight, norm);
+    finalColor += calcSpotLight(spotLight, norm);
     fragColor = vec4(finalColor, 1.0); // 输出颜色
 
     /* 输出高亮区域 */
     float brightness = dot(fragColor.rgb, vec3(0.2126, 0.7152, 0.0722)); // sRGB 亮度算法
-    if(brightness > 1.4)
+    if(brightness > 1.2)
         brightColor = vec4(fragColor.rgb, 1.0);
     else
         brightColor = vec4(0.0, 0.0, 0.0, 1.0); // 没有高亮区域时输出黑色
